@@ -3,7 +3,7 @@ import { CivDef, CivGame, Game, GamePlayer, SteamProfileMap } from "pydt-shared-
 
 const svgDataUri = (svg: string): string => `data:image/svg+xml;base64,${btoa(svg)}`;
 
-// The shared component always requests images from https://playyourdamnturn.com/img/civs/<imageFileName>,
+// The shared component always requests images from https://www.playyourdamnturn.com/img/civs/<imageFileName>,
 // so for this local demo we intercept those specific requests and swap in local placeholder SVGs.
 const DEMO_IMAGE_OVERRIDES: Record<string, string> = {
   "LEADER_TRAJAN.jpg": svgDataUri(

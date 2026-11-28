@@ -47,7 +47,7 @@ export class PlayerAvatarComponent implements OnDestroy {
 
   get civBadgeSrc() {
     return this.isMouseOver && this.civilizationDef
-      ? `https://playyourdamnturn.com/img/civs/${this.civilizationDef.imageFileName}`
+      ? `https://www.playyourdamnturn.com/img/civs/${this.civilizationDef.imageFileName}`
       : null;
   }
 
@@ -125,11 +125,11 @@ export class PlayerAvatarComponent implements OnDestroy {
     if (this.isMouseOver) {
       const image = this.civDef ? this.civDef.imageFileName : "RANDOM_RANDOM.png";
 
-      return `https://playyourdamnturn.com/img/civs/${image}`;
+      return `https://www.playyourdamnturn.com/img/civs/${image}`;
     }
 
     if (this.player?.isDead) {
-      return "https://playyourdamnturn.com/img/skull-and-crossbones.svg";
+      return "https://www.playyourdamnturn.com/img/skull-and-crossbones.svg";
     }
 
     if (this.isHuman) {
@@ -137,10 +137,10 @@ export class PlayerAvatarComponent implements OnDestroy {
     }
 
     if (this.isEmptyHumanSlot) {
-      return "https://playyourdamnturn.com/img/emptyslot.svg";
+      return "https://www.playyourdamnturn.com/img/emptyslot.svg";
     }
 
-    return "https://playyourdamnturn.com/img/robot.png";
+    return "https://www.playyourdamnturn.com/img/robot.png";
   }
 
   playerIsOnVacation(player: GamePlayer) {
