@@ -1,4 +1,7 @@
 {
+  "exports": {
+    ".": "./src/public_api.ts"
+  },
   "name": "pydt-shared",
   "version": "2.4.0"
 }

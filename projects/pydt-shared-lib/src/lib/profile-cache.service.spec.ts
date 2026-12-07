@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import { Injector } from "@angular/core";
 import { Observable, of, throwError } from "rxjs";
 import { Game, GamePlayer, SteamProfile, UserService } from "./_gen/swagger/api";
@@ -13,7 +14,7 @@ const createService = (api: FakeUserService, cacheInvalidationMinutes: number) =
   }).get(ProfileCacheService);
 
 interface FakeUserService {
-  steamProfiles: jasmine.Spy<(steamIds: string) => Observable<SteamProfile[]>>;
+  steamProfiles: Mock<(steamIds: string) => Observable<SteamProfile[]>>;
 }
 
 const buildProfile = (steamid: string, personaname = "Player"): SteamProfile => ({
@@ -42,12 +43,12 @@ describe("ProfileCacheService", () => {
   let service: ProfileCacheService;
 
   beforeEach(() => {
-    api = { steamProfiles: jasmine.createSpy("steamProfiles") };
+    api = { steamProfiles: vi.fn().mockName("steamProfiles") };
     service = createService(api, 60);
   });
 
   it("fetches uncached profiles from the API", async () => {
-    api.steamProfiles.and.returnValue(of([buildProfile("111", "Alice")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111", "Alice")]));
 
     const result = await service.getProfiles(["111"]);
 
@@ -56,7 +57,7 @@ describe("ProfileCacheService", () => {
   });
 
   it("returns cached profiles without calling the API again", async () => {
-    api.steamProfiles.and.returnValue(of([buildProfile("111", "Alice")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111", "Alice")]));
 
     await service.getProfiles(["111"]);
     const result = await service.getProfiles(["111"]);
@@ -66,7 +67,7 @@ describe("ProfileCacheService", () => {
   });
 
   it("ignores falsy steam IDs", async () => {
-    api.steamProfiles.and.returnValue(of([buildProfile("111")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111")]));
 
     await service.getProfiles(["", "111"]);
 
@@ -74,7 +75,7 @@ describe("ProfileCacheService", () => {
   });
 
   it("re-fetches a profile after clearProfile evicts it from the cache", async () => {
-    api.steamProfiles.and.returnValue(of([buildProfile("111")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111")]));
 
     await service.getProfiles(["111"]);
     service.clearProfile("111");
@@ -87,7 +88,7 @@ describe("ProfileCacheService", () => {
     // A tiny (sub-millisecond-scale) invalidation window lets this test wait out a real expiry
     // instead of mocking the clock, which conflicts with zone.js's patched timers in this environment.
     service = createService(api, 1 / 60000);
-    api.steamProfiles.and.returnValue(of([buildProfile("111")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111")]));
 
     await service.getProfiles(["111"]);
     await new Promise(resolve => setTimeout(resolve, 50));
@@ -97,7 +98,7 @@ describe("ProfileCacheService", () => {
   });
 
   it("dedupes steam IDs across all players in all games", async () => {
-    api.steamProfiles.and.returnValue(of([buildProfile("111"), buildProfile("222")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111"), buildProfile("222")]));
 
     const game1 = buildGame([
       { steamId: "111", civType: "LEADER_A" },
@@ -115,15 +116,15 @@ describe("ProfileCacheService", () => {
   });
 
   it("recovers after a failed request instead of getting stuck", async () => {
-    spyOn(console, "error");
-    api.steamProfiles.and.returnValue(throwError(() => new Error("boom")));
+    vi.spyOn(console, "error").mockReturnValue(undefined);
+    api.steamProfiles.mockReturnValue(throwError(() => new Error("boom")));
 
     const failedResult = await service.getProfiles(["111"]);
 
     expect(failedResult).toEqual({});
     expect(console.error).toHaveBeenCalled();
 
-    api.steamProfiles.and.returnValue(of([buildProfile("111")]));
+    api.steamProfiles.mockReturnValue(of([buildProfile("111")]));
 
     const recoveredResult = await service.getProfiles(["111"]);
 

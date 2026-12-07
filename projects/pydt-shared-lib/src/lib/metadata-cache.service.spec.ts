@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import { Injector } from "@angular/core";
 import { HttpHandler, HttpHeaders, HttpRequest, HttpResponse } from "@angular/common/http";
 import { firstValueFrom, Observable, of } from "rxjs";
@@ -6,7 +7,7 @@ import { MetadataService } from "./_gen/swagger/api/api/metadata.service";
 import { MetadataCacheService } from "./metadata-cache.service";
 
 interface FakeMetadataService {
-  metadata: jasmine.Spy<() => Observable<HashedPydtMetadata>>;
+  metadata: Mock<() => Observable<HashedPydtMetadata>>;
 }
 
 const buildMetadata = (hash: string): HashedPydtMetadata => ({
@@ -24,14 +25,14 @@ describe("MetadataCacheService", () => {
   let service: MetadataCacheService;
 
   beforeEach(() => {
-    api = { metadata: jasmine.createSpy("metadata") };
+    api = { metadata: vi.fn().mockName("metadata") };
     service = Injector.create({
       providers: [MetadataCacheService, { provide: MetadataService, useValue: api }],
     }).get(MetadataCacheService);
   });
 
   it("fetches metadata from the API and caches it", async () => {
-    api.metadata.and.returnValue(of(buildMetadata("hash-1")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-1")));
 
     const result = await service.getCivGameMetadata();
 
@@ -40,7 +41,7 @@ describe("MetadataCacheService", () => {
   });
 
   it("does not call the API again once cached", async () => {
-    api.metadata.and.returnValue(of(buildMetadata("hash-1")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-1")));
 
     await service.getCivGameMetadata();
     await service.getCivGameMetadata();
@@ -49,7 +50,7 @@ describe("MetadataCacheService", () => {
   });
 
   it("dedupes concurrent in-flight requests into a single API call", async () => {
-    api.metadata.and.returnValue(of(buildMetadata("hash-1")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-1")));
 
     const [first, second] = await Promise.all([service.getCivGameMetadata(), service.getCivGameMetadata()]);
 
@@ -58,7 +59,7 @@ describe("MetadataCacheService", () => {
   });
 
   it("keeps the cached data when the response's Metadata-Hash header matches", async () => {
-    api.metadata.and.returnValue(of(buildMetadata("hash-1")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-1")));
     await service.getCivGameMetadata();
 
     await firstValueFrom(service.intercept(new HttpRequest("GET", "/test"), handlerWithHash("hash-1")));
@@ -68,27 +69,27 @@ describe("MetadataCacheService", () => {
   });
 
   it("invalidates the cached data when the response's Metadata-Hash header changes", async () => {
-    api.metadata.and.returnValue(of(buildMetadata("hash-1")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-1")));
     await service.getCivGameMetadata();
 
     await firstValueFrom(service.intercept(new HttpRequest("GET", "/test"), handlerWithHash("hash-2")));
 
-    api.metadata.and.returnValue(of(buildMetadata("hash-2")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-2")));
     await service.getCivGameMetadata();
 
     expect(api.metadata).toHaveBeenCalledTimes(2);
   });
 
   it("does nothing when there is no cached data yet, even with a Metadata-Hash header present", async () => {
-    await expectAsync(
+    await expect(
       firstValueFrom(service.intercept(new HttpRequest("GET", "/test"), handlerWithHash("hash-1"))),
-    ).toBeResolved();
+    ).resolves.not.toThrow();
 
     expect(api.metadata).not.toHaveBeenCalled();
   });
 
   it("ignores responses without a Metadata-Hash header", async () => {
-    api.metadata.and.returnValue(of(buildMetadata("hash-1")));
+    api.metadata.mockReturnValue(of(buildMetadata("hash-1")));
     await service.getCivGameMetadata();
 
     await firstValueFrom(service.intercept(new HttpRequest("GET", "/test"), handlerWithHash()));

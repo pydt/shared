@@ -11,6 +11,8 @@ var data = require('./dist/pydt-shared-models/package.json');
 //Manipulate data
 data.name = data.name + '-models';
 data.main = 'index.js';
+// The lib's exports point at its TS source for the Angular library builder
+delete data.exports;
 
 //Output data
 console.log(JSON.stringify(data, null, 2));

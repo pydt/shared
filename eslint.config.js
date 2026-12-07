@@ -47,7 +47,7 @@ module.exports = tseslint.config(
     },
   },
   {
-    // Library code and specs use the library's own tsconfigs (specs need the Jasmine types)
+    // Library code and specs use the library's own tsconfigs (specs need the Vitest globals)
     files: [`${LIB}/**/*.ts`],
     ignores: [`${LIB}/**/*.spec.ts`],
     languageOptions: {
