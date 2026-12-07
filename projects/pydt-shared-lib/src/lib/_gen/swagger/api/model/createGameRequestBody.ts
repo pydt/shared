@@ -27,6 +27,7 @@ export interface CreateGameRequestBody {
     allowJoinAfterStart?: boolean;
     turnTimerMinutes?: number;
     turnTimerVacationHandling?: CreateGameRequestBody.TurnTimerVacationHandlingEnum;
+    turnTimerSkipSubstitutionRequested?: boolean;
     maxRecentTurnAverageMinutes?: number;
     password?: string;
     player1Civ: string;

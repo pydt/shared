@@ -34,6 +34,7 @@ export interface OpenSlotsGame {
     allowJoinAfterStart?: boolean;
     turnTimerMinutes?: number;
     turnTimerVacationHandling?: OpenSlotsGame.TurnTimerVacationHandlingEnum;
+    turnTimerSkipSubstitutionRequested?: boolean;
     maxRecentTurnAverageMinutes?: number;
     firstTurnEndDate?: Date;
     lastTurnEndDate?: Date;

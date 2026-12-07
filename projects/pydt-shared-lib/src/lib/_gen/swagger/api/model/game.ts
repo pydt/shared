@@ -34,6 +34,7 @@ export interface Game {
     allowJoinAfterStart?: boolean;
     turnTimerMinutes?: number;
     turnTimerVacationHandling?: Game.TurnTimerVacationHandlingEnum;
+    turnTimerSkipSubstitutionRequested?: boolean;
     maxRecentTurnAverageMinutes?: number;
     firstTurnEndDate?: Date;
     lastTurnEndDate?: Date;
