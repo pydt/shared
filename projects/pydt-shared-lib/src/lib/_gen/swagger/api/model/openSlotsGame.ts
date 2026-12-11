@@ -53,6 +53,7 @@ export interface OpenSlotsGame {
     hashedPassword?: string;
     players: Array<GamePlayer>;
     discourseTopicId?: number;
+    turnOrderSetManually?: boolean;
     clonedFromGameId?: string;
     currentPlayerSteamId: string;
     round?: number;

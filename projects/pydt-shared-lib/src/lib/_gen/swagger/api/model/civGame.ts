@@ -36,4 +36,6 @@ export interface CivGame {
     saveExtension: string;
     runUrls: { [key: string]: string; };
     awaitWriteFinish: boolean;
+    setupInfo?: string;
+    tips?: string;
 }
