@@ -3,26 +3,11 @@ import { Configuration } from './configuration';
 import { HttpClient } from '@angular/common/http';
 
 
-import { AuthService } from './api/auth.service';
-import { ClientService } from './api/client.service';
-import { GameService } from './api/game.service';
-import { MetadataService } from './api/metadata.service';
-import { StatsService } from './api/stats.service';
-import { UserService } from './api/user.service';
-import { WebhookService } from './api/webhook.service';
-
 @NgModule({
   imports:      [],
   declarations: [],
   exports:      [],
-  providers: [
-    AuthService,
-    ClientService,
-    GameService,
-    MetadataService,
-    StatsService,
-    UserService,
-    WebhookService ]
+  providers: []
 })
 export class ApiModule {
     public static forRoot(configurationFactory: () => Configuration): ModuleWithProviders<ApiModule> {

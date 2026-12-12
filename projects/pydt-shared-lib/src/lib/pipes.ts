@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from "@angular/core";
-import { CivGame, Game, ModelMap } from "./_gen/swagger/api";
+import { CivGame, Game, CivMap } from "./_gen/swagger/api";
 
 const getGameDef = (game: Game, games: CivGame[]) => games.find(g => g.id === game.gameType);
 
@@ -53,7 +53,7 @@ export class MapPipe implements PipeTransform {
       return "";
     }
 
-    const map = getGameDef(game, games)?.maps.find((m: ModelMap) => m.file === game.mapFile) as ModelMap;
+    const map = getGameDef(game, games)?.maps.find((m: CivMap) => m.file === game.mapFile) as CivMap;
 
     return map ? map.displayName : "Other / Custom Map";
   }
