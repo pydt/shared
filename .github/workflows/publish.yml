@@ -1,0 +1,53 @@
+name: Publish to npm
+# A push to master publishes pydt-shared and pydt-shared-models when the version in
+# projects/pydt-shared-lib/package.json isn't on npm yet. Other pushes only build and test.
+#
+# Uses npm trusted publishing (no token): each package lists pydt/shared and this workflow
+# file as a trusted publisher on npmjs.com, and npm adds provenance automatically.
+permissions:
+  contents: read
+  id-token: write
+on:
+  push:
+    branches:
+      - master
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing needs npm 11.5.1 or later
+      - run: npm install -g npm@^11
+      - name: Check which packages need publishing
+        id: versions
+        run: |
+          VERSION=$(node -p "require('./projects/pydt-shared-lib/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          for PKG in pydt-shared pydt-shared-models; do
+            if npm view "$PKG@$VERSION" version > /dev/null 2>&1; then
+              echo "$PKG $VERSION is already on npm"
+              echo "${PKG//-/_}=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "$PKG $VERSION will be published"
+              echo "${PKG//-/_}=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+      - run: npm ci
+      # Lint, unit tests, the library build and the models build
+      - run: npm run build-lib
+      - name: Publish pydt-shared
+        if: steps.versions.outputs.pydt_shared == 'true'
+        working-directory: dist/pydt-shared-lib
+        run: npm publish
+      - name: Publish pydt-shared-models
+        if: steps.versions.outputs.pydt_shared_models == 'true'
+        working-directory: dist/pydt-shared-models
+        run: npm publish
