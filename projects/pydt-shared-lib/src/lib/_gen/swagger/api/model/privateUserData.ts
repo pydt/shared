@@ -15,6 +15,7 @@ export interface PrivateUserData {
     emailAddress?: string;
     newTurnEmails?: boolean;
     webhookUrl?: string;
+    discordUserId?: string;
     webPushSubscriptions?: Array<WebPushSubscription>;
     newGameEmails?: boolean;
     newGameEmailsWithPasswords?: boolean;
